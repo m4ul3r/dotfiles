@@ -4,6 +4,9 @@
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
 -- All Omarchy default setups
+-- Your own gestures replace Omarchy's defaults.
+omarchy_default_gestures = false
+
 require("default.hypr.omarchy")
 
 -- Change your own setup in these files and override defaults.

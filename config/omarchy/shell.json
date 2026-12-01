@@ -1,6 +1,7 @@
 {
   "bar": {
-    "centerAnchor": "",
+    "background": "opaque",
+    "id": "omarchy.bar",
     "layout": {
       "center": [
         {
@@ -11,7 +12,7 @@
         },
         {
           "birthYear": 0,
-          "format": "dddd HH:mm",
+          "format": "dddd h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "omarchy.clock",
           "lifeExpectancy": 20,
@@ -24,12 +25,13 @@
           "id": "omarchy.system-update"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "omarchy.menu"
         },
         {
-          "id": "tornikegomareli.spaces",
           "activeStyle": "accent",
           "animationSpeed": "fast",
           "density": "roomy",
@@ -37,8 +39,9 @@
           "focusedTitle": false,
           "groupApps": false,
           "hideEmpty": false,
-          "iconSize": 12,
+          "iconSize": 14,
           "iconStyle": "color",
+          "id": "tornikegomareli.spaces",
           "labelStyle": "number",
           "perMonitor": false,
           "persistentWorkspaces": 5,
@@ -57,7 +60,7 @@
           "id": "felixzsh.key-visualizer"
         },
         {
-          "id": "omarchy.agents"
+          "id": "omarchy.monitor"
         },
         {
           "id": "omarchy.bluetooth"
@@ -69,37 +72,43 @@
           "id": "omarchy.audio"
         },
         {
-          "id": "omarchy.monitor"
-        },
-        {
-          "id": "user.power",
+          "id": "omarchy.power",
           "showPercentage": true
         }
-      ]
+      ],
+      "tray": []
     },
-    "position": "top",
-    "transparent": false,
-    "id": "omarchy.bar"
+    "position": "top"
   },
   "cloneSourceRestores": [
-    "io.github.sirjul1337.lock-explorer",
-    "m4ul3r.notifications"
+    "io.github.sirjul1337.lock-explorer"
   ],
   "disabledPlugins": [
-    "omarchy.lock",
-    "omarchy.notifications"
+    "omarchy.lock"
   ],
+  "dock": {
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "omacalc",
+      "omawrite",
+      "hype",
+      "monologue",
+      "cliamp"
+    ]
+  },
   "idle": {
     "lock": 300,
     "screensaver": 150
   },
   "plugins": [
     {
-      "id": "io.github.sirjul1337.lock-explorer",
-      "design": "split"
+      "design": "split",
+      "id": "io.github.sirjul1337.lock-explorer"
     },
     {
-      "id": "m4ul3r.notifications"
+      "id": "io.voxtype.settings"
     }
   ],
   "version": 1

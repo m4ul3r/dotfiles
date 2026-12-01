@@ -43,8 +43,8 @@ managed symlink with a regular file, compare its contents before adopting it;
 - `hypr/` - omarchy v4 Lua config: bindings (vim-style hjkl, group state machine,
   resize submap), gestures, scrolling layout, looknfeel, autostart (hyprpm
   bootstrap), hypridle/hyprlock/hyprsunset/xdph
-- `omarchy/` - shell.json/shell.toml snapshots, `user.power` + `m4ul3r.workspaces`
-  plugin forks, menu extension, branding, dell-haptic.conf
+- `omarchy/` - shell.json/shell.toml snapshots, `m4ul3r.workspaces` plugin fork,
+  menu extension, branding, dell-haptic.conf
 - `ghostty/` - primary terminal
 - `alacritty/` - fallback terminal (snapshot, see below)
 - `nvim/` - LazyVim, omarchy theme hot-reload, transparency overrides
@@ -105,11 +105,10 @@ The shell snapshot also references externally installed plugins:
 - `crmne.hyprmoncfg` - `https://github.com/crmne/omarchy-hyprmoncfg.git`
 - `felixzsh.key-visualizer` - `https://github.com/felixzsh/omarchy-key-visualizer.git`
 - `io.github.sirjul1337.lock-explorer` - `https://github.com/SirJul1337/omarchy-lock-explorer.git`
-- `m4ul3r.notifications` - local clone of `omarchy.notifications`, maintained
-  outside this repo. Its source needs a separate backup; the shell snapshot
-  contains its selection, not its implementation.
+- `io.voxtype.settings` - shipped by `voxtype-bin`; link
+  `/usr/share/voxtype/omarchy-plugin/io.voxtype.settings` into
+  `~/.config/omarchy/plugins/`.
 
 Restore these plugins before applying the shell snapshot on a fresh machine,
-especially the lock and notification replacements. The tracked `user.power`
-fork is active; `m4ul3r.workspaces` is retained but the current bar uses
-`tornikegomareli.spaces`.
+especially the lock replacement. `m4ul3r.workspaces` is retained but the
+current bar uses `tornikegomareli.spaces`.

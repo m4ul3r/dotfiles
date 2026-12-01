@@ -54,7 +54,6 @@ for _, k in ipairs({
 	"SUPER + R",
 	"SUPER + W",
 	"SUPER + ALT + SPACE",
-	"SUPER + CTRL + P",
 	"CTRL + ESCAPE", -- stale: XP start-menu plugin uninstalled
 
 	"XF86AudioRaiseVolume",
@@ -283,9 +282,6 @@ o.bind("SUPER + ALT + L", "Move window to group on right", hl.dsp.window.move({ 
 -- Custom bindings.
 -- v4 moved the Omarchy menu to SUPER + SPACE; keep the old v3 key as an alias.
 o.bind("SUPER + ALT + SPACE", "Omarchy menu", "omarchy-menu toggle")
--- The battery bar widget is our user.power clone (percentage right of icon),
--- so the default Power-panel bind must target it instead of omarchy.power.
-o.bind("SUPER + CTRL + P", "Power", "omarchy-shell shell toggle user.power")
 -- SUPER + F was: Full screen (rebound to SUPER + SHIFT + M)
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("SUPER + F", "File manager", { omarchy = "nautilus" })
@@ -369,3 +365,10 @@ o.bind(
 	brightness .. " 1%-",
 	{ locked = true, repeating = true }
 )
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end

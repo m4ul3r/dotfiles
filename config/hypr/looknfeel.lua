@@ -122,3 +122,8 @@ hl.config({
 -- SUPER + \ expel that leaves a lone column balloons it to full width.
 -- fullscreen_on_one_column = false was tried and reverted — it left a single
 -- terminal as a centered half-width strip and broke SUPER + M's restore.
+
+-- Opt another application in to Omarchy's standard transparency.
+-- Find its class with: hyprctl clients
+-- o.transparent_window("my-app")
+-- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
