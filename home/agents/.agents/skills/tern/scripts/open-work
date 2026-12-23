@@ -202,15 +202,17 @@ def read_chats(days, saved, panes):
         if not pane and saved.get(session, {}).get('status') not in OPEN and path.stat().st_mtime < since:
             continue
         header = read_header(path)
+        # Going back in a chat continues it in a new file and leaves the old one behind.
+        before = set()
         if header.get('forkTrigger') in ('rewind', 'edit', 'retry'):
-            # Going back in a chat continues it in a new file and leaves the old one behind.
-            for key in ('parentSession', 'branchOf'):
-                replaced.update(UUID.findall(header.get(key) or ''))
+            before.update(*(UUID.findall(header.get(key) or '') for key in ('parentSession', 'branchOf')))
+            replaced |= before
         end = read_end(path)
         recapped_at, recap = recaps.get(session, (0, ''))
         name = re.sub(r'^[A-Z0-9-]{2,8}: ', '', clean(titles.get(session) or header.get('title') or ''))
         chats.append({**end, 'session': session, 'title': name or 'Untitled chat', 'cwd': header.get('cwd', ''),
-                      'recap': recap if recapped_at >= end['at'] - 5 else '', 'typed': session in typed,
+                      'recap': recap if recapped_at >= end['at'] - 5 else '',
+                      'typed': not typed.isdisjoint({session, *before}),
                       'open': bool(pane) if known else None, 'running': bool(pane and pane['working'])})
     chats = [chat for chat in chats if chat['open'] or chat['session'] not in replaced]
     # OMP writes no file until a chat gets its first reply.
@@ -391,7 +393,7 @@ def ask_machine(route, days):
     try:
         return report(days) if route == 'local' else json.loads(on(route, '--here', '--days', str(days)))
     except (OSError, subprocess.SubprocessError, RuntimeError, ValueError, sqlite3.Error) as error:
-        return {'host': route, 'error': short(clean(str(error)), 200)}
+        return {'error': short(clean(str(error)), 200)}
 
 
 def age(since):
@@ -418,8 +420,9 @@ def show(reports):
         numbers[len(numbers) + 1] = {'route': route, 'key': key, 'stamp': stamp}
         return f"{len(numbers):>2}  {text}\n    {dim(' · '.join(filter(None, details)))}"
 
+    names = {route: socket.gethostname() if route == 'local' else route for route in reports}
     ok = {route: data for route, data in reports.items() if 'error' not in data}
-    chats = [(route, data['host'], chat) for route, data in ok.items()
+    chats = [(route, names[route], chat) for route, data in ok.items()
              for chat in sorted(data['chats'], key=lambda chat: -chat['at'])]
 
     def listed(*statuses):
@@ -434,7 +437,7 @@ def show(reports):
     needs = listed('needs_you', 'unsorted')
     section('Needs you', needs)
     section('At risk', [item(route, risk['path'], '', f"{risk['path']} ({size(risk['mb'])}) will be deleted at the next reboot.",
-                             data['host'], risk['title']) for route, data in ok.items() for risk in data['tmp']])
+                             names[route], risk['title']) for route, data in ok.items() for risk in data['tmp']])
     section('Waiting on others', listed('waiting'))
     working = [(host, chat, chat['asked_at']) for _, host, chat in chats
                if chat['running'] and chat['status'] != 'needs_you']
@@ -443,7 +446,7 @@ def show(reports):
     section('Running', lines(running) + [f'    plus {helpers} started by other agents'] * bool(helpers))
     section('Finished, still open', lines([(host, chat, chat['at']) for _, host, chat in chats
                                            if chat['open'] and not chat['running'] and chat['status'] == 'finished']))
-    section('Problems', [f"    {data['host']}: {text}" for data in reports.values()
+    section('Problems', [f'    {names[route]}: {text}' for route, data in reports.items()
                          for text in ([data['error']] if 'error' in data else
                                       data['problems'] + [f'shared setup has {text}' for text in data['setup']])])
     if not needs:
