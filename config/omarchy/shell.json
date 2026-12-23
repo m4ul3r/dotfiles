@@ -1,12 +1,9 @@
 {
   "bar": {
-    "background": "opaque",
+    "background": "glassy",
     "id": "omarchy.bar",
     "layout": {
       "center": [
-        {
-          "id": "omarchy.keyboard-layout"
-        },
         {
           "id": "omarchy.indicators"
         },
@@ -19,6 +16,9 @@
           "verticalFormat": "HH\n—\nmm"
         },
         {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
           "id": "omarchy.weather"
         },
         {
@@ -29,24 +29,23 @@
       "centerEnd": [],
       "left": [
         {
-          "id": "omarchy.menu"
-        },
-        {
           "activeStyle": "accent",
+          "agentStatus": true,
           "animationSpeed": "fast",
           "density": "roomy",
           "dimUnfocused": true,
           "focusedTitle": false,
           "groupApps": false,
           "hideEmpty": false,
-          "iconSize": 14,
+          "iconSize": 12,
           "iconStyle": "color",
           "id": "tornikegomareli.spaces",
           "labelStyle": "number",
           "perMonitor": false,
-          "persistentWorkspaces": 5,
+          "persistentWorkspaces": 0,
           "previewLive": false,
-          "showApps": "hover"
+          "showApps": "hover",
+          "showIcons": true
         }
       ],
       "right": [
@@ -54,7 +53,7 @@
           "id": "omarchy.tray"
         },
         {
-          "id": "crmne.hyprmoncfg"
+          "id": "omarchy.agents"
         },
         {
           "id": "felixzsh.key-visualizer"
@@ -69,11 +68,19 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
-          "id": "omarchy.power",
+          "graphInterval": 300,
+          "graphStyle": "line",
+          "id": "troyseff.better-battery",
           "showPercentage": true
+        },
+        {
+          "id": "omarchy.menu"
         }
       ],
       "tray": []
@@ -88,15 +95,14 @@
   ],
   "dock": {
     "pinned": [
+      "omarchy-terminal",
       "folio",
       "omarchy-browser",
-      "omarchy-terminal",
-      "omacalc",
-      "omawrite",
-      "hype",
-      "monologue",
-      "cliamp"
-    ]
+      "Discord",
+      "signal"
+    ],
+    "position": "left",
+    "visibility": "first-app"
   },
   "idle": {
     "lock": 300,
@@ -104,8 +110,9 @@
   },
   "plugins": [
     {
-      "design": "split",
-      "id": "io.github.sirjul1337.lock-explorer"
+      "design": "island",
+      "id": "io.github.sirjul1337.lock-explorer",
+      "openAs": "full"
     },
     {
       "id": "io.voxtype.settings"

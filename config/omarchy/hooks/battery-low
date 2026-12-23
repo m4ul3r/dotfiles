@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Called by omarchy-battery-monitor when battery <= 10% and discharging.
+# Receives current battery percentage as $1.
+
+SOUND_FILE="/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"
+
+if omarchy-cmd-present mpv && [[ -f $SOUND_FILE ]]; then
+  mpv --no-video "$SOUND_FILE" >/dev/null 2>&1
+fi

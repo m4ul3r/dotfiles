@@ -34,7 +34,8 @@ managed symlink with a regular file, compare its contents before adopting it;
 - `bin/` - hand-written `~/.local/bin` helpers: `hypr-maximize-toggle` (SUPER+M
   scrolling-layout workaround), `omarchy-brightness-display` (0%-floor fork that
   shadows the omarchy bin), `omarchy-power-notify` (udev-triggered AC notify;
-  the udev rule itself lives outside this repo)
+  the udev rule itself lives outside this repo), `omarchy-launch-dropterm`
+  (drop-down terminal, not bound to a key at the moment)
 - `claude/` - `~/.claude` as a whitelist-only package: settings.json, CLAUDE.md,
   statusline-command.sh, themes/omarchy.json. Everything else under `~/.claude`
   (credentials, history, sessions, skills) is blocked by `.gitignore`.
@@ -49,12 +50,12 @@ managed symlink with a regular file, compare its contents before adopting it;
   the charger is plugged in or unplugged. On a new machine, enable it with
   `systemctl --user enable --now vrr-follow-power`.
 - `omarchy/` - shell.json/shell.toml snapshots, `m4ul3r.workspaces` plugin fork,
-  menu extension, branding, dell-haptic.conf
+  menu extension, hooks, branding, dell-haptic.conf
 - `ghostty/` - primary terminal
 - `alacritty/` - fallback terminal (snapshot, see below)
 - `nvim/` - LazyVim, omarchy theme hot-reload, transparency overrides
 - `tmux/` - C-a prefix, vi copy mode, M-Enter splits, transparent theme
-- `git/` - Git LFS and GitHub/Gist credential helpers via
+- `git/` - global ignore file, Git LFS and GitHub/Gist credential helpers via
   `mise exec -- gh auth git-credential`, using the configured gh version without
   hardcoding a version directory or running the Omarchy auto-install wrapper
 - `walker/`
@@ -71,7 +72,11 @@ into the repo manually (`cp` from the live path):
 
 ## Not tracked
 
-- `~/.config/omarchy/current/` - theme state, regenerated on theme switch
+- `~/.local/state/omarchy/current/` - theme state, regenerated on theme switch
+- `~/.local/state/omarchy/monitors/` - resolution, scale and arrangement picked in
+  the monitor panel, which override `monitors.lua` for that monitor
+- `~/.config/omarchy/hooks/theme-set.d/10-owe-sync` and `omaterm`, and
+  `~/.config/omarchy/themed/tern.json.tpl` - installed by owe and omaterm
 - `~/.config/nvim/lazy-lock.json` - auto-generated plugin lock
 - `~/.config/nvim/lua/config/remote_clipboard.lua` - installed by omarchy
   migration `1781587663`; `options.lua` pcall-guards the require so a fresh
@@ -102,7 +107,7 @@ and bindings are guarded when it is missing.
 The shell snapshot also references externally installed plugins:
 
 - `tornikegomareli.spaces` - `https://github.com/tornikegomareli/omarchy-spaces.git`
-- `crmne.hyprmoncfg` - `https://github.com/crmne/omarchy-hyprmoncfg.git`
+- `troyseff.better-battery` - `https://github.com/Troyseff/Better-Battery.git`
 - `felixzsh.key-visualizer` - `https://github.com/felixzsh/omarchy-key-visualizer.git`
 - `io.github.sirjul1337.lock-explorer` - `https://github.com/SirJul1337/omarchy-lock-explorer.git`
 - `io.voxtype.settings` - shipped by `voxtype-bin`; link
