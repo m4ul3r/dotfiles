@@ -23,9 +23,9 @@ just list        # list packages
 ```
 
 Git and all Stow recipes ignore `*.bak` and `*.bak.*` backup files, and Stow also
-ignores `*.lock`. `just check` reports all package conflicts before returning failure. If an update replaces a
-managed symlink with a regular file, compare its contents before adopting it;
-`just adopt` imports live files into the repository.
+ignores `*.lock`. `just check` reports all package conflicts before returning
+failure. If an update replaces a managed symlink with a regular file, compare its
+contents before adopting it; `just adopt` imports live files into the repository.
 
 ## Keeping it current
 
@@ -47,6 +47,7 @@ mkdir -p ~/.agents/skills ~/.claude ~/.omp/agent
 ln -s /opt/dotfiles/home/agents/.agents/skills/tern ~/.agents/skills/tern
 ln -s /opt/dotfiles/home/claude/.claude/CLAUDE.md ~/.claude/CLAUDE.md
 ln -s ~/.claude/CLAUDE.md ~/.omp/agent/RULES.md   # OMP doesn't read ~/.claude
+ln -s ~/.agents/skills/tern/scripts/open-work ~/.local/bin/open-work
 ```
 
 `tern-host` runs `tern` over noninteractive SSH, so `~/.local/bin` must be on the
@@ -63,13 +64,16 @@ PATH in `~/.zshenv`. Run `git pull` to get changes made on another machine. OMP'
   scrolling-layout workaround), `omarchy-brightness-display` (0%-floor fork that
   shadows the omarchy bin), `omarchy-power-notify` (udev-triggered AC notify;
   the udev rule itself lives outside this repo), `omarchy-launch-dropterm`
-  (drop-down terminal, not bound to a key at the moment)
+  (drop-down terminal, not bound to a key at the moment), and a link to the Tern
+  skill's `open-work`
 - `claude/` - `~/.claude` as a whitelist-only package: settings.json, CLAUDE.md,
   statusline-command.sh, themes/omarchy.json. Everything else under `~/.claude`
   (credentials, history, sessions, skills) is blocked by `.gitignore`.
 - `agents/` - the custom Tern skill in `~/.agents/skills/tern`. `tern-host status`
   can only report on a remote machine that has it too, see
-  [Other machines](#other-machines).
+  [Other machines](#other-machines). It includes `open-work`, which lists what
+  agents left open on every machine: questions for you, work sitting in `/tmp`,
+  running and finished chats, and unsynced copies of this setup.
 - `omp/` - OMP's `config.yml`, whitelisted the same way
 
 **config/** (single package symlinked into `~/.config/`)

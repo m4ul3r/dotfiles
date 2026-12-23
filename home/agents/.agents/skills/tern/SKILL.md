@@ -1,6 +1,6 @@
 ---
 name: tern
-description: "Manage Tern terminals and OMP agents locally or across remote hosts, including beelink-home and desktop-home. Use for connected host discovery, unified agent status, remote delegation, sessions, tabs, splits, pane input and output, jobs, file or browser blocks, and Tern mobile pairing."
+description: "Manage Tern terminals and OMP agents locally or across remote hosts, including beelink-home and desktop-home. Use for connected host discovery, unified agent status, finding open work and chats that need the user, remote delegation, sessions, tabs, splits, pane input and output, jobs, file or browser blocks, and Tern mobile pairing."
 ---
 
 # Tern
@@ -34,6 +34,22 @@ ssh -nT -oBatchMode=yes -oStrictHostKeyChecking=yes "$alias" tern remote host-ke
 The saved ID must equal one of them. `host-key` creates a key on a host that has none, so run it only for the alias you expect to match.
 
 Away from home, `beelink-home` and `desktop-home` switch to the machine's WireGuard address, so `ssh -G` shows a different hostname from the saved one. For these two that isn't a mismatch: SSH's host key check still identifies the machine.
+
+## Find what needs the user
+
+For “what needs me?”, “what's still open?” or a round-up of past chats, run `open-work` instead of reading chats yourself:
+
+```bash
+ow="$HOME/.agents/skills/tern/scripts/open-work"
+"$ow"               # this machine and every saved Tern host with an SSH alias
+"$ow" --json local  # one JSON object per machine, for details such as session IDs
+"$ow" done 2 5      # hide items by their number in the last list
+```
+
+- It covers chats the user typed in, open or closed, from the last 7 days (`--days N`), and older ones that still need them. Chats that other agents launched are listed only while open.
+- Each machine sorts its own changed chats with a short `omp -p` call, so a first run can take 40 seconds. Chat text stays there; titles and one-line summaries come back.
+- A summary is a model's reading of how a chat ended. Check the chat before acting on it. Use `done` only when the user asks or the item was settled in this chat.
+- `Problems` names machines that didn't answer. Never report those as having nothing open.
 
 ## Pin a target
 
