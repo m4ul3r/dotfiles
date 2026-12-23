@@ -3,6 +3,13 @@
 -- Omarchy's bootstrap keeps path setup out of this user config.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
+-- Per-monitor workspaces follow the active displays: a lone display, docked
+-- clamshell or laptop alone, owns workspaces 1-10. Loaded before the default
+-- bindings so Super+1-0 use the active block.
+require("default.hypr.helpers")
+require("default.hypr.monitor-workspaces")
+require("hypr.workspaces-dock")
+
 -- All Omarchy default setups
 -- Your own gestures replace Omarchy's defaults.
 omarchy_default_gestures = false

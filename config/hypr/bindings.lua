@@ -3,7 +3,6 @@
 -- survive `hyprctl reload` and would fire alongside ours; clearing the key
 -- first guarantees exactly one binding no matter how often the config reloads.
 for _, k in ipairs({
-	"SUPER + RETURN",
 	"SUPER + ALT + RETURN",
 	"SUPER + SHIFT + RETURN",
 	"SUPER + SHIFT + F",
@@ -71,7 +70,7 @@ for _, k in ipairs({
 end
 
 -- Application bindings (ported from bindings.conf.bak.1785906759).
-o.bind("SUPER + RETURN", "Terminal", { omarchy = "terminal" })
+o.rebind("SUPER + RETURN", "Terminal", "omarchy-launch-terminal")
 o.bind(
 	"SUPER + ALT + RETURN",
 	"Tmux",
@@ -171,6 +170,7 @@ o.bind("SUPER + BACKSLASH", "Toggle window split", function()
 end)
 -- SUPER + K was: Show key bindings (rebound to SUPER + CTRL + K)
 o.bind("SUPER + CTRL + K", "Show key bindings", "omarchy-menu-keybindings")
+
 -- SUPER + L was: Toggle workspace layout (rebound to SUPER + .)
 o.bind("SUPER + PERIOD", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 -- Cycle a group's tabs first on plain movefocus (SUPER + H/L below), only
@@ -284,7 +284,7 @@ o.bind("SUPER + ALT + L", "Move window to group on right", hl.dsp.window.move({ 
 o.bind("SUPER + ALT + SPACE", "Omarchy menu", "omarchy-menu toggle")
 -- SUPER + F was: Full screen (rebound to SUPER + SHIFT + M)
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
-o.bind("SUPER + F", "File manager", { omarchy = "nautilus" })
+o.bind("SUPER + F", "File manager", { omarchy = "files" })
 o.bind("SUPER + M", "Maximize window", os.getenv("HOME") .. "/.local/bin/hypr-maximize-toggle")
 o.bind("SUPER + SHIFT + M", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 -- SUPER + W was: Close window (we close with SUPER + Q).

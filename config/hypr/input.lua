@@ -12,13 +12,13 @@ local function close_overview()
   if so then hl.dispatch(so.overview("close all")) end
 end
 
--- 4-finger swipes: up/down = previous/next workspace, left/right = move
--- window focus. Workspace swipes also work inside the open overview: its
+-- 4-finger up/down = previous/next workspace. Also works in overview: its
 -- window-active hook syncs the viewport to the focused window's workspace,
 -- so the overview scrolls along (except onto empty workspaces, which focus
 -- no window).
 hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(hl.dsp.focus({ workspace = "-1" })) end })
 hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(hl.dsp.focus({ workspace = "+1" })) end })
+
 hl.gesture({ fingers = 4, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 hl.gesture({ fingers = 4, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
 

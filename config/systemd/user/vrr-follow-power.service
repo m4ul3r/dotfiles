@@ -1,0 +1,18 @@
+[Unit]
+Description=Re-apply Hyprland's variable refresh rate when the power source changes
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+# vrr_follow_power() in ~/.config/hypr/monitors.lua picks the setting from
+# UPower's OnBattery. Apply it once at start, then on every OnBattery change.
+ExecStart=/usr/bin/sh -c 'hyprctl eval "vrr_follow_power()"; \
+  gdbus monitor --system --dest org.freedesktop.UPower --object-path /org/freedesktop/UPower \
+  | grep --line-buffered OnBattery \
+  | while read -r _; do hyprctl eval "vrr_follow_power()"; done'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

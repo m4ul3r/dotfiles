@@ -42,7 +42,12 @@ managed symlink with a regular file, compare its contents before adopting it;
 **config/** (single package symlinked into `~/.config/`)
 - `hypr/` - omarchy v4 Lua config: bindings (vim-style hjkl, group state machine,
   resize submap), gestures, scrolling layout, looknfeel, autostart (hyprpm
-  bootstrap), hypridle/hyprlock/hyprsunset/xdph
+  bootstrap), hypridle/hyprlock/hyprsunset/xdph. `workspaces-dock.lua` gives
+  workspaces 1-10 to whichever display is active alone, and 11-20 to an external
+  beside the laptop. `monitors.lua` keeps VRR always on while on battery.
+- `systemd/` - `vrr-follow-power.service`, which re-applies that VRR setting when
+  the charger is plugged in or unplugged. On a new machine, enable it with
+  `systemctl --user enable --now vrr-follow-power`.
 - `omarchy/` - shell.json/shell.toml snapshots, `m4ul3r.workspaces` plugin fork,
   menu extension, branding, dell-haptic.conf
 - `ghostty/` - primary terminal
@@ -73,11 +78,6 @@ into the repo manually (`cp` from the live path):
   stow works before that migration runs
 - `~/.claude/hooks/herdr-agent-state.sh` - referenced by the SessionStart hook
   in settings.json, but installed and managed by herdr, not this repo
-- `~/.config/hypr/hyprmoncfg-monitors.lua` and hyprmoncfg profiles - generated,
-  machine-specific monitor state. As of 2026-10-01, hyprmoncfg is in unmanaged
-  mode, so `hyprland.lua` intentionally does not load the generated file.
-  `monitors.lua` supplies the fallback display configuration. If monitor
-  management is enabled again, hyprmoncfg's generated include must load last.
 
 ## Dependencies
 
