@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# After login, send a notification if the dotfiles repo is out of date.
+
+repo=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel) || exit
+report=$(just --justfile "$repo/justfile" status) && exit
+
+# Omarchy runs this two seconds after Hyprland starts, possibly before the shell is up.
+gdbus wait --session --timeout 60 org.freedesktop.Notifications || exit
+# The card shows only two lines, so wrap the report instead of listing it.
+omarchy-notification-send -g 󰊢 --sticky "Dotfiles are out of date" "${report//$'\n'/, }"

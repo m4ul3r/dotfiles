@@ -11,4 +11,5 @@
 
 ### Workflow
 - **Multi-session tasks:** For work spanning multiple sessions, keep a scratch file (e.g., `SCRATCH.md`) with current state, decisions made, and next steps.
+- **Keep dotfiles current:** `/opt/dotfiles` tracks the desktop, shell, and editor config, mostly through symlinks. After changing anything it covers, run `just sync` there, check the diff for secrets (the repo is public), then commit and push.
 - **Use Grep tool, not grep/rg in Bash:** Always prefer the dedicated Grep tool over running grep or rg inside Bash. The Grep tool provides better output and is optimized for permissions.
