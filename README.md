@@ -35,6 +35,24 @@ right away. After changing something, run `just sync`, read the diff for secrets
 `post-boot.d/dotfiles-status` hook runs `just status` and sends a notification
 if anything is missing from GitHub.
 
+## Other machines
+
+The Beelink and the desktop share only the agent setup: the Tern skill and the
+rules in `home/claude/.claude/CLAUDE.md`. They use plain links into their own
+checkout instead of Stow, so the `just` recipes are for the XPS only.
+
+```bash
+git clone git@github.com:m4ul3r/dotfiles.git /opt/dotfiles
+mkdir -p ~/.agents/skills ~/.claude ~/.omp/agent
+ln -s /opt/dotfiles/home/agents/.agents/skills/tern ~/.agents/skills/tern
+ln -s /opt/dotfiles/home/claude/.claude/CLAUDE.md ~/.claude/CLAUDE.md
+ln -s ~/.claude/CLAUDE.md ~/.omp/agent/RULES.md   # OMP doesn't read ~/.claude
+```
+
+`tern-host` runs `tern` over noninteractive SSH, so `~/.local/bin` must be on the
+PATH in `~/.zshenv`. Run `git pull` to get changes made on another machine. OMP's
+`config.yml` and Tern's `settings.json` stay separate on each machine.
+
 ## What's tracked
 
 **home/** (per-app packages symlinked into `~`)
@@ -49,8 +67,9 @@ if anything is missing from GitHub.
 - `claude/` - `~/.claude` as a whitelist-only package: settings.json, CLAUDE.md,
   statusline-command.sh, themes/omarchy.json. Everything else under `~/.claude`
   (credentials, history, sessions, skills) is blocked by `.gitignore`.
-- `agents/` - the custom Tern skill in `~/.agents/skills/tern`. A remote machine
-  needs its own copy before `tern-host status` can report on it.
+- `agents/` - the custom Tern skill in `~/.agents/skills/tern`. `tern-host status`
+  can only report on a remote machine that has it too, see
+  [Other machines](#other-machines).
 - `omp/` - OMP's `config.yml`, whitelisted the same way
 
 **config/** (single package symlinked into `~/.config/`)

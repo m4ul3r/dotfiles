@@ -12,7 +12,7 @@ import sys
 
 SSH = ['ssh', '-nT', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes',
        '-oConnectTimeout=5', '-oForwardAgent=no', '-oClearAllForwardings=yes']
-VERBS = {'ls', 'inspect', 'process', 'capture', 'events', 'wait', 'new', 'split',
+VERBS = {'ls', 'inspect', 'process', 'capture', 'agents', 'events', 'wait', 'new', 'split',
          'send', 'run', 'move', 'pip', 'dock', 'rename', 'focus', 'keep-open', 'close', 'kill'}
 
 
@@ -22,9 +22,24 @@ def ssh(target, command):
     return [*SSH, target, command]
 
 
+def on_host(target, argv):
+    return argv if target == 'local' else ssh(target, shlex.join(argv))
+
+
 def read_json(argv, timeout=8):
     output = subprocess.check_output(argv, timeout=timeout)
     return json.loads(output)
+
+
+def window_state():
+    # `tern ctl` exits 1 when it refuses, with its reason as JSON on stdout.
+    try:
+        run = subprocess.run(['tern', 'ctl', 'state'], capture_output=True, text=True, timeout=8)
+        return json.loads(run.stdout)
+    except subprocess.TimeoutExpired as exc:
+        return {'error': str(exc)}
+    except ValueError:
+        return {'error': run.stderr.strip() or f'tern ctl state exited {run.returncode}'}
 
 
 def hosts():
@@ -32,40 +47,43 @@ def hosts():
     saved = subprocess.check_output(['tern', 'remote', 'hosts'], text=True, timeout=8)
     result = {'here': socket.gethostname(), 'saved': saved.splitlines(), 'window': None}
     if os.getenv('TERN_PANE'):
-        try:
-            state = read_json(['tern', 'ctl', 'state'])
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as exc:
-            result['window_error'] = str(exc)
+        state = window_state()
+        if 'hosts' not in state:
+            result['window_error'] = state.get('error', 'no window host inventory')
         else:
-            if 'hosts' not in state:
-                result['window_error'] = state.get('error', 'no window host inventory')
-            else:
-                view = state['hosts']
-                result['window'] = {'shown': view['current'], 'hosts': [
-                    {k: host.get(k) for k in ('name', 'address', 'state', 'sessions')}
-                    for host in view['hosts']]}
+            view = state['hosts']
+            result['window'] = {'shown': view['current'], 'hosts': [
+                {k: host.get(k) for k in ('name', 'address', 'state', 'sessions')}
+                for host in view['hosts']]}
     return result
 
 
+def block_status(window, placed, panes):
+    """Report the live blocks among (tab number, block) pairs; None is a block in no tab."""
+    report = []
+    for tab, block in placed:
+        if not block['live']:
+            continue
+        bid = block['id']
+        pane = panes.get(bid, {})
+        if pane.get('omp_session_file'):
+            program = 'omp'
+        else:
+            # The launch program is often just the login shell.
+            try:
+                info = read_json(['tern', 'process', str(bid), '--window', window, '--json'])
+                program = (info.get('foreground') or {}).get('name')
+            except subprocess.CalledProcessError:
+                program = None  # The pane may have exited since inspect.
+        report.append({'tab': tab, 'block': bid, 'program': program,
+                       'working': pane.get('working')})
+    return report
+
+
 def session_status(window, session, panes):
-    blocks = []
-    for tab in session['tabs']:
-        for block in tab['blocks']:
-            if not block['live']:
-                continue
-            bid = block['id']
-            pane = panes.get(bid, {})
-            if pane.get('omp_session_file'):
-                program = 'omp'
-            else:
-                # The launch program is often just the login shell.
-                try:
-                    info = read_json(['tern', 'process', str(bid), '--window', window, '--json'])
-                    program = (info.get('foreground') or {}).get('name')
-                except subprocess.CalledProcessError:
-                    program = None  # The pane may have exited since inspect.
-            blocks.append({'tab': tab['number'], 'block': bid, 'program': program,
-                           'working': pane.get('working')})
+    placed = [(tab['number'], block) for tab in session['tabs'] for block in tab['blocks']]
+    placed += [(None, block) for block in session.get('parked', [])]
+    blocks = block_status(window, placed, panes)
     omp = [b for b in blocks if b['program'] == 'omp']
     return {'window': window, 'session': session['id'], 'name': session['name'],
             'tabs': len(session['tabs']), 'omp': len(omp),
@@ -78,12 +96,15 @@ def local_status():
 
     first = inspect('')
     windows = sorted({c['window'] for c in first['clients'] if c.get('window')})
-    sessions = []
+    sessions, detached = [], []
     for key in ['', *windows]:
         data = inspect(key) if key else first
         panes = {p['pane']: p for p in data['panes']}
         sessions.extend(session_status(key, s, panes) for s in data['sessions'])
-    return {'host': socket.gethostname(), 'sessions': sessions}
+        # In no tab and no session. Before Tern 1.0.2 parked blocks are only listed here.
+        loose = block_status(key, [(None, block) for block in data['detached']], panes)
+        detached.extend({'window': key, **block} for block in loose)
+    return {'host': socket.gethostname(), 'sessions': sessions, 'detached': detached}
 
 
 def status(target):
@@ -100,9 +121,13 @@ def run_on(target, window, verb, *args):
     opts = args[:args.index('--')] if '--' in args else args
     if any(a in ('@focused', '--end-on-success') or a.startswith('--window') for a in opts):
         raise ValueError('use the pinned window and explicit IDs; no session-ending launches')
-    argv = ['tern', verb, '--window', window, *args]
-    if target != 'local':
-        argv = ssh(target, shlex.join(argv))
+    if verb == 'agents':
+        version = subprocess.check_output(on_host(target, ['tern', '--version']),
+                                          text=True, timeout=8)
+        # An older Tern doesn't know the command and tries to open a window instead.
+        if [int(n) for n in re.findall(r'\d+', version)[:3]] < [1, 0, 2]:
+            raise ValueError(f'{target} has {version.strip()}; agents needs 1.0.2, use capture')
+    argv = on_host(target, ['tern', verb, '--window', window, *args])
     os.execvp(argv[0], argv)
 
 
