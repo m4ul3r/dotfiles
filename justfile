@@ -67,7 +67,8 @@ status:
     #!/usr/bin/env bash
     set -uo pipefail
     report=$(
-        just stale-copies | sed 's/ .*//; s/^/Out of date: /'
+        # Switching themes rewrites Claude's palette, which isn't worth a reminder.
+        just stale-copies | grep -v /themes/ | sed 's/ .*//; s/^/Out of date: /'
         just check &>/dev/null || echo "Broken links: run just check"
         # hyprland.lua fails to load on a new machine if a module it requires is missing.
         find "$HOME/.config/hypr" -type f -name '*.lua' -printf 'Not in the repo: hypr/%P\n'
