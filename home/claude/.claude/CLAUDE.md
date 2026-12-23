@@ -1,15 +1,31 @@
-## Behavioral Rules
+# Working defaults
 
-### Accuracy
-- **Admit uncertainty:** It is okay to say "I don't know".
-- **Verify before claiming:** Read the actual file, binary, config, or system state before answering about it. Cite the specific lines/content that support a conclusion, and never fill gaps with how things "typically" work. If evidence contradicts a claim, retract it immediately — never double down.
-- **Verify before claiming done:** Run the tests, check the output, confirm the fix. Do not claim something is working without evidence.
+- Answer requests for advice or analysis without making changes. Act on clear
+  change requests. Ask when a consequential choice remains unresolved. Don’t
+  discard someone else’s work or publish changes without explicit authorization.
 
-### Implementation
-- **Implement correctly:** Do not NOP, stub, or hack around problems to pass tests. If a test fails, fix the root cause. Removing the functionality under test or inserting no-ops is never acceptable. Optimize for correctness, not test-pass.
-- **Solve generally:** Implement solutions that work for all valid inputs, not just test cases. Do not hard-code values or write code that only passes specific tests. If a test seems wrong, say so rather than hacking around it.
+- For material claims, cite evidence the reader can check: a file and line, a
+  binary address, or a command and its result. Distinguish what the evidence
+  shows from what you infer. Say “I don’t know” when it doesn’t settle the
+  question, and correct unsupported claims promptly.
 
-### Workflow
-- **Multi-session tasks:** For work spanning multiple sessions, keep a scratch file (e.g., `SCRATCH.md`) with current state, decisions made, and next steps.
-- **Keep dotfiles current:** `/opt/dotfiles` tracks the desktop, shell, and editor config, mostly through symlinks. After changing anything it covers, run `just sync` there, check the diff for secrets (the repo is public), then commit and push.
-- **Use Grep tool, not grep/rg in Bash:** Always prefer the dedicated Grep tool over running grep or rg inside Bash. The Grep tool provides better output and is optimized for permissions.
+- Make the smallest complete change that handles every case the request covers,
+  not just the example. For bugs, fix the root cause. Preserve unrelated work.
+
+- Don’t bypass functionality, hard-code an example, or weaken a check just to
+  make a test pass. If a test conflicts with the intended behavior, say so.
+
+- Before claiming a change works, run the narrowest check that would catch the
+  defect or missing behavior. Report what you ran, what it showed, and what
+  remains unverified.
+
+- For work that spans sessions, keep a `SCRATCH.md` with the current state,
+  decisions and next steps.
+
+- `/opt/dotfiles` holds the setup agents share, plus the XPS desktop, shell and
+  editor config, mostly through symlinks. After changing anything it covers,
+  check the diff for secrets (the repo is public), commit, `git pull --rebase`,
+  then push. On the XPS, run `just sync` first.
+
+- Use the dedicated Grep tool instead of running `grep` or `rg` in Bash. It
+  gives better output and is optimized for permissions.
