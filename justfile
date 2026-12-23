@@ -1,5 +1,6 @@
 home_pkgs := "zsh bash misc claude agents omp bin"
-stow_flags := "--no-folding --ignore='[.]bak([.].*)?$'"
+# OMP leaves a lock file beside its linked config.
+stow_flags := "--no-folding --ignore='[.]bak([.].*)?$' --ignore='[.]lock$'"
 
 # Other programs replace these files, which would break a symlink.
 copies := "config/omarchy/shell.json config/omarchy/shell.toml config/alacritty/alacritty.toml home/claude/.claude/themes/omarchy.json"

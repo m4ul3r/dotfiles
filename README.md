@@ -22,8 +22,8 @@ just sync        # copy in the files that can't be links, then run status
 just list        # list packages
 ```
 
-Git and all Stow recipes ignore `*.bak` and `*.bak.*` backup files. `just check`
-reports all package conflicts before returning failure. If an update replaces a
+Git and all Stow recipes ignore `*.bak` and `*.bak.*` backup files, and Stow also
+ignores `*.lock`. `just check` reports all package conflicts before returning failure. If an update replaces a
 managed symlink with a regular file, compare its contents before adopting it;
 `just adopt` imports live files into the repository.
 
