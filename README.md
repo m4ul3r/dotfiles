@@ -49,6 +49,8 @@ if anything is missing from GitHub.
 - `claude/` - `~/.claude` as a whitelist-only package: settings.json, CLAUDE.md,
   statusline-command.sh, themes/omarchy.json. Everything else under `~/.claude`
   (credentials, history, sessions, skills) is blocked by `.gitignore`.
+- `agents/` - the custom Tern skill in `~/.agents/skills/tern`. A remote machine
+  needs its own copy before `tern-host status` can report on it.
 - `omp/` - OMP's `config.yml`, whitelisted the same way
 
 **config/** (single package symlinked into `~/.config/`)

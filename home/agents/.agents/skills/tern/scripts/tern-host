@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Usage: tern-host hosts | status [local|SSH_ALIAS ...] | on TARGET WINDOW VERB [ARGS...]"""
+
+import json
+import os
+import re
+import shlex
+import socket
+import subprocess
+import sys
+
+
+SSH = ['ssh', '-nT', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes',
+       '-oConnectTimeout=5', '-oForwardAgent=no', '-oClearAllForwardings=yes']
+VERBS = {'ls', 'inspect', 'process', 'capture', 'events', 'wait', 'new', 'split',
+         'send', 'run', 'move', 'pip', 'dock', 'rename', 'focus', 'keep-open', 'close', 'kill'}
+
+
+def ssh(target, command):
+    if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', target):
+        raise ValueError('expected a configured SSH alias')
+    return [*SSH, target, command]
+
+
+def read_json(argv, timeout=8):
+    output = subprocess.check_output(argv, timeout=timeout)
+    return json.loads(output)
+
+
+def hosts():
+    # The window may be showing a different machine from this process.
+    saved = subprocess.check_output(['tern', 'remote', 'hosts'], text=True, timeout=8)
+    result = {'here': socket.gethostname(), 'saved': saved.splitlines(), 'window': None}
+    if os.getenv('TERN_PANE'):
+        try:
+            state = read_json(['tern', 'ctl', 'state'])
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as exc:
+            result['window_error'] = str(exc)
+        else:
+            if 'hosts' not in state:
+                result['window_error'] = state.get('error', 'no window host inventory')
+            else:
+                view = state['hosts']
+                result['window'] = {'shown': view['current'], 'hosts': [
+                    {k: host.get(k) for k in ('name', 'address', 'state', 'sessions')}
+                    for host in view['hosts']]}
+    return result
+
+
+def session_status(window, session, panes):
+    blocks = []
+    for tab in session['tabs']:
+        for block in tab['blocks']:
+            if not block['live']:
+                continue
+            bid = block['id']
+            pane = panes.get(bid, {})
+            if pane.get('omp_session_file'):
+                program = 'omp'
+            else:
+                # The launch program is often just the login shell.
+                try:
+                    info = read_json(['tern', 'process', str(bid), '--window', window, '--json'])
+                    program = (info.get('foreground') or {}).get('name')
+                except subprocess.CalledProcessError:
+                    program = None  # The pane may have exited since inspect.
+            blocks.append({'tab': tab['number'], 'block': bid, 'program': program,
+                           'working': pane.get('working')})
+    omp = [b for b in blocks if b['program'] == 'omp']
+    return {'window': window, 'session': session['id'], 'name': session['name'],
+            'tabs': len(session['tabs']), 'omp': len(omp),
+            'omp_working': sum(b['working'] is True for b in omp), 'blocks': blocks}
+
+
+def local_status():
+    def inspect(key):
+        return read_json(['tern', 'inspect', '--window', key, '--json'])
+
+    first = inspect('')
+    windows = sorted({c['window'] for c in first['clients'] if c.get('window')})
+    sessions = []
+    for key in ['', *windows]:
+        data = inspect(key) if key else first
+        panes = {p['pane']: p for p in data['panes']}
+        sessions.extend(session_status(key, s, panes) for s in data['sessions'])
+    return {'host': socket.gethostname(), 'sessions': sessions}
+
+
+def status(target):
+    if target == 'local':
+        return local_status()
+    # Reduce on the host: no prompt arguments, session paths or screen text cross SSH.
+    command = 'exec "$HOME/.agents/skills/tern/scripts/tern-host" status local'
+    return read_json(ssh(target, command), timeout=20)['local']
+
+
+def run_on(target, window, verb, *args):
+    if verb not in VERBS:
+        raise ValueError('expected a Tern session or block command')
+    opts = args[:args.index('--')] if '--' in args else args
+    if any(a in ('@focused', '--end-on-success') or a.startswith('--window') for a in opts):
+        raise ValueError('use the pinned window and explicit IDs; no session-ending launches')
+    argv = ['tern', verb, '--window', window, *args]
+    if target != 'local':
+        argv = ssh(target, shlex.join(argv))
+    os.execvp(argv[0], argv)
+
+
+def main(args):
+    if args == ['hosts']:
+        print(json.dumps(hosts()))
+    elif args[:1] == ['status']:
+        report = {}
+        failed = False
+        for target in dict.fromkeys(args[1:] or ['local']):
+            try:
+                report[target] = status(target)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+                report[target] = {'error': str(exc)}
+                failed = True
+        print(json.dumps(report))
+        return int(failed)
+    elif args[:1] == ['on'] and len(args) >= 4:
+        run_on(*args[1:])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        sys.exit(str(error))

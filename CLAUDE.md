@@ -10,7 +10,7 @@ Stow-managed dotfiles for an XPS laptop running omarchy (Hyprland/Wayland). The 
 
 Two stow roots with different targets:
 
-- **`home/`** — per-app packages (`zsh`, `bash`, `misc`, `claude`, `omp`, `bin`), each stowed into `$HOME`
+- **`home/`** — per-app packages (`zsh`, `bash`, `misc`, `claude`, `agents`, `omp`, `bin`), each stowed into `$HOME`
 - **`config/`** — single stow package stowed into `~/.config`
 - **`_archive/`** — old configs kept for reference, not stowed
 
@@ -42,7 +42,7 @@ just list         # list packages
 
   Note `.stow-local-ignore` replaces stow's default ignore list, so it must keep the `\.git`/`\.gitignore` entries.
 - `omarchy update`/`refresh` can silently reset live configs under `~/.config/omarchy/` back to stock as plain files, breaking stow links and dropping customizations (this has hit `shell.json` and `extensions/omarchy-menu.jsonc` before). After any omarchy update, run `just check`; treat "neither a link nor a directory" conflicts as a signal to diff the live file against both the repo copy and the stock package version to decide which side wins.
-- `home/claude/` tracks `~/.claude` as a strict whitelist (settings.json, statusline-command.sh, CLAUDE.md, themes/omarchy.json). The root `.gitignore` blocks everything else under it — credentials, history, sessions, caches must never be committed. Skills in `~/.claude/skills/` are symlinks to their own repos and are not tracked here. `CLAUDE.md` in there is the instruction file for every coding agent, not only Claude: `omarchy agent instructions` links `~/.agents/AGENTS.md` to it.
+- `home/claude/` tracks `~/.claude` as a strict whitelist (settings.json, statusline-command.sh, CLAUDE.md, themes/omarchy.json). The root `.gitignore` blocks everything else under it — credentials, history, sessions, caches must never be committed. Skills in `~/.claude/skills/` and `~/.agents/skills/` belong to their own repos or tools and are not tracked here, except the custom Tern skill in `home/agents/`. `home/claude/.claude/CLAUDE.md` is the instruction file for every coding agent, not only Claude: `omarchy agent instructions` links `~/.agents/AGENTS.md` to it.
 - OMP, Tern, Herdr and Voxtype save through a symlink, so their settings are linked, not copied. Tern rejects plugin files that are symlinks, so `config/tern/plugins/` is skipped by stow and loaded with `tern plugin link`. The `.gitignore` whitelists for `home/omp`, `config/tern` and `config/herdr` must stay: sessions, history, host keys and tokens sit in the same folders. OMP's `config.yml` can hold tokens itself (`auth.broker.token`, `searxng.token`), so read its diff before every push.
 - The `omarchy` skill should be used when editing desktop/WM/system configs (hypr, omarchy shell, walker, ghostty, alacritty).
 - `README.md` documents the full tracked/not-tracked inventory and external dependencies. Notable gotchas from it: the `hyprland-scroll-overview` plugin behind `SUPER+W` is managed by hyprpm (state in `/var/cache/hyprpm/$USER`, invisible to config greps; needs `hyprpm update` after Hyprland updates), and the hand-written `~/.local/bin` helpers `bindings.lua` references are tracked as the `home/bin/` stow package.
