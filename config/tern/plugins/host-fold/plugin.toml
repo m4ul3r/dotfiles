@@ -1,0 +1,11 @@
+schema = 1
+id = "host-fold"
+name = "Host Fold"
+version = "0.1.0"
+description = "Collapse host groups in Tern's vertical tab list."
+icon = "sidebar"
+window = "window.luau"
+styles = ["panel.css"]
+
+[ui.panel]
+entry = "ui.luau"

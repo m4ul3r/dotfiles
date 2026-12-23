@@ -16,3 +16,14 @@ home/claude/.claude/themes/*
 !home/claude/.claude/CLAUDE.md
 !home/claude/.claude/themes/
 !home/claude/.claude/themes/omarchy.json
+
+# Whitelist-only as well: Herdr, Tern and OMP keep sessions, history, host keys
+# or tokens beside their settings.
+config/herdr/*
+!config/herdr/config.toml
+!config/herdr/config-gpui.local.toml
+config/tern/*
+!config/tern/settings.json
+!config/tern/plugins/
+home/omp/.omp/agent/*
+!home/omp/.omp/agent/config.yml

@@ -5,3 +5,4 @@
 ^/omarchy/shell\.json$
 ^/omarchy/shell\.toml$
 ^/alacritty/alacritty\.toml$
+^/tern/plugins$

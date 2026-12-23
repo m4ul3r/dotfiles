@@ -1,4 +1,4 @@
-home_pkgs := "zsh bash misc claude bin"
+home_pkgs := "zsh bash misc claude omp bin"
 stow_flags := "--no-folding --ignore='[.]bak([.].*)?$'"
 
 # Other programs replace these files, which would break a symlink.

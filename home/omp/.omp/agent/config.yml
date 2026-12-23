@@ -1,0 +1,42 @@
+symbolPreset: nerd
+theme:
+  dark: dark-gruvbox
+  light: light
+setupVersion: 3
+modelRoles:
+  default: anthropic/claude-opus-5-6:max
+composer:
+  shape: box
+hideThinkingBlock: true
+defaultThinkingLevel: auto
+dev:
+  autoqaConsent: granted
+statusLine:
+  preset: default
+  sessionAccent: true
+  transparent: false
+tui:
+  textSizing: true
+  mouse: false
+display:
+  shimmer: kitt
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.rate
+task:
+  showResolvedModelBadge: false
+  maxConcurrency: 64
+ida:
+  enabled: false
+extendedContext: true
+memory:
+  backend: mnemopi
+update:
+  auto: true
+disassembler:
+  backend: binja
+claudeResets:
+  autoRedeemWeekly: "no"

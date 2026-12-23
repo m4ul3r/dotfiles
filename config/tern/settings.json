@@ -1,0 +1,18 @@
+{
+  "theme": "System",
+  "theme_dark": "omarchy",
+  "scroll_speed": 325,
+  "link_target": "Browser",
+  "font_size": 12,
+  "tabs": "Vertical",
+  "tmux_status": false,
+  "material": "Glass",
+  "density": "Islands",
+  "surface_md_colors": "Theme",
+  "surface_fold_thinking": true,
+  "chat_width": "Full",
+  "sync_to_display": false,
+  "agents": {
+    "auto_acp": true
+  }
+}
