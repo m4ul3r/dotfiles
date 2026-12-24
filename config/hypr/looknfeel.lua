@@ -41,8 +41,8 @@ local function omarchy_theme_colors()
 end
 
 local tc = omarchy_theme_colors()
--- Match Ghostty's focused background: 0.94 × Omarchy's 0.985 ≈ 93%.
-local bar_bg = "rgba(" .. (tc.background or "282828") .. "ed)"
+-- Match the focused terminal background: 0.85 × Omarchy's 0.985 ≈ 84%.
+local bar_bg = "rgba(" .. (tc.background or "282828") .. "d6)"
 local bar_fg = tc.foreground or "ffffff"
 local bar_accent = tc.accent or bar_fg
 

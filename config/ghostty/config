@@ -11,7 +11,7 @@ window-decoration = none
 window-theme = ghostty
 window-padding-x = 14
 window-padding-y = 14
-background-opacity = 0.94
+background-opacity = 0.85
 background-blur = true
 # GTK needs a backdrop-filter to request Hyprland blur; background-blur alone is KDE-only.
 gtk-custom-css = /usr/share/omarchy/default/gtk/glass.css
