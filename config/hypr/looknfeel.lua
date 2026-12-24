@@ -1,15 +1,10 @@
 -- Change the default Omarchy look'n'feel.
 
--- Frosted glass: translucent windows + background blur (ported from the
--- pre-v4 looknfeel.conf; v4 defaults ship with blur disabled).
+-- Leave global opacity at 1.0. Omarchy's terminal rules and native app
+-- backgrounds already provide transparency without fading every window.
 hl.config({
   decoration = {
     rounding = 8,
-    active_opacity = 0.92,
-    inactive_opacity = 0.85,
-    -- Match active_opacity so fullscreen keeps the same frosted-glass blend
-    -- instead of going darker (fullscreen swaps active_opacity for this).
-    fullscreen_opacity = 0.92,
     -- Scratchpad (SUPER + S) overlay: dim the workspace underneath hard enough
     -- that btop/the scratchpad window reads as the foreground. Hyprland's
     -- default 0.2 barely touched a bright browser window. Note the value is
@@ -46,18 +41,14 @@ local function omarchy_theme_colors()
 end
 
 local tc = omarchy_theme_colors()
-local bar_bg = tc.background or "282828"
-local bar_active = tc.background or bar_bg
+-- Match Ghostty's focused background: 0.94 × Omarchy's 0.985 ≈ 93%.
+local bar_bg = "rgba(" .. (tc.background or "282828") .. "ed)"
 local bar_fg = tc.foreground or "ffffff"
 local bar_accent = tc.accent or bar_fg
 
 hl.config({
   group = {
     groupbar = {
-      -- 0xd4 ~ 0.83 alpha = terminal's effective opacity (0.92 window x 0.90
-      -- ghostty); with blur the tabs frost identically to the terminal. Uses
-      -- `background` (every theme defines it), not lighter_background, so it
-      -- tracks the terminal bg on light and dark themes alike.
       blur = true,
       -- Round each tab like the windows (decoration.rounding = 8);
       -- round_only_edges would round just the bar's outer corners.
@@ -67,8 +58,8 @@ hl.config({
       text_color = "rgb(" .. bar_accent .. ")",
       text_color_inactive = "rgba(" .. bar_fg .. "90)",
       col = {
-        active = "rgba(" .. bar_active .. "d4)",
-        inactive = "rgba(" .. bar_bg .. "d4)",
+        active = bar_bg,
+        inactive = bar_bg,
       },
     },
   },
