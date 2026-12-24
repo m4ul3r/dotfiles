@@ -1,0 +1,4 @@
+/* Paint once, including before Ghostty's first terminal frame arrives. */
+window.window:not(.background) {
+  background-color: color-mix(in srgb, var(--ghostty-bg) 85%, transparent);
+}

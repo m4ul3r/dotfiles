@@ -11,10 +11,11 @@ window-decoration = none
 window-theme = ghostty
 window-padding-x = 14
 window-padding-y = 14
-background-opacity = 0.85
-background-blur = true
-# GTK needs a backdrop-filter to request Hyprland blur; background-blur alone is KDE-only.
+# GTK paints the background before the first terminal frame. Leave the
+# renderer transparent and let Omarchy request blur just once.
+background-opacity = 0
 gtk-custom-css = /usr/share/omarchy/default/gtk/glass.css
+gtk-custom-css = gtk.css
 gtk-toolbar-style = flat
 
 # Quality of life
