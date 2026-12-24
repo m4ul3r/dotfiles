@@ -74,9 +74,9 @@
           "id": "omarchy.audio"
         },
         {
+          "id": "troyseff.better-battery",
           "graphInterval": 300,
           "graphStyle": "line",
-          "id": "troyseff.better-battery",
           "showPercentage": true
         },
         {

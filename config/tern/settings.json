@@ -1,10 +1,11 @@
 {
-  "theme": "System",
   "theme_dark": "omarchy",
   "scroll_speed": 325,
   "link_target": "Browser",
+  "layout": "Rail",
   "font_size": 12,
   "tabs": "Vertical",
+  "widget_look": "pills",
   "tmux_status": false,
   "material": "Glass",
   "density": "Islands",
@@ -14,5 +15,6 @@
   "sync_to_display": false,
   "agents": {
     "auto_acp": true
-  }
+  },
+  "theme": "System"
 }
